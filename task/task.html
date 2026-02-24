@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mark Attendance</title>
+</head>
+<body>
+
+<h2>Attendance Form</h2>
+
+<form action="atten.php" method="post">
+  Username:<br>
+  <input type="text" name="username" required>
+  <br>
+  Status:<br>
+  <input type="radio" id="present" name="status" value="present" required>
+  <label for="present">Present</label><br>
+  <input type="radio" id="absent" name="status" value="absent" required>
+  <label for="absent">Absent</label><br><br>
+  <input type="submit" value="Submit">
+</form> 
+
+</body>
+</html>

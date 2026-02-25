@@ -119,7 +119,7 @@ include "connect.php";
 						</div>
 					</div>
 				</div>
-				<!-- /Add Holiday Modal -->
+				<!-- /Add Attendance Modal -->
 
 				<?php
 include "connect.php";
@@ -134,6 +134,23 @@ $daysInMonth = cal_days_in_month(CAL_GREGORIAN, $currentMonth, $currentYear);
 // Fetch users
 $usersQuery = "SELECT eid, name FROM employee ORDER BY eid DESC";
 $usersResult = $db->query($usersQuery);
+
+
+// Fetch all attendance for current month (ONE QUERY)
+$attQuery = "
+SELECT username, tdate, status 
+FROM att 
+WHERE MONTH(tdate) = '$currentMonth'
+AND YEAR(tdate) = '$currentYear'
+";
+
+$attResult = $db->query($attQuery);
+
+$attendance = [];
+
+while($row = $attResult->fetch_assoc()){
+    $attendance[$row['username']][$row['tdate']] = $row['status'];
+}
 ?> 
 
 <div class="row">
@@ -165,14 +182,7 @@ $usersResult = $db->query($usersQuery);
                             for ($day = 1; $day <= $daysInMonth; $day++): 
                                 $date = $currentYear . '-' . $currentMonth . '-' . str_pad($day, 2, '0', STR_PAD_LEFT);
                                 
-                                // Check if user_id is a string (assuming it's alphanumeric like 'BS007')
-                                $userId = $user['eid'];
-                                $userId = is_numeric($userId) ? $userId : "'" . $db->real_escape_string($userId) . "'";
-
-                                $attendanceQuery = "SELECT status FROM att WHERE username = " . $userId . " AND tdate = '" . $date . "'";
-                                $attendanceResult = $db->query($attendanceQuery);
-                                $status = ($attendanceResult->num_rows > 0) ? $attendanceResult->fetch_assoc()['status'] : '-';
-
+                               $status = $attendance[$user['eid']][$date] ?? '-';
                                 // Count the status
                                 if ($status == 'fullday' || $status == 'present') {
                                     $presentCount++;
@@ -207,7 +217,7 @@ $usersResult = $db->query($usersQuery);
 </div> 
 
                                  <!-- Attendance Modal -->
-				<div class="modal custom-modal fade" id="attendance_info" role="dialog">
+				<!-- <div class="modal custom-modal fade" id="attendance_info" role="dialog">
 					<div class="modal-dialog modal-dialog-centered modal-lg" role="document">
 						<div class="modal-content">
 							<div class="modal-header">
@@ -309,14 +319,14 @@ $usersResult = $db->query($usersQuery);
 							</div>
 						</div>
 					</div>
-				</div>
+				</div> -->
 				<!-- /Attendance Modal -->
 
 
 				<!-- /Page Content -->
 				
             </div>
-			<!-- Page Wrapper -->
+			<!-- Page Wrapper -->  
 			
         </div>
 		<!-- /Main Wrapper -->

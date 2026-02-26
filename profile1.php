@@ -186,8 +186,15 @@ $gid = isset($_GET['eid']) ? $_GET['eid'] : '';
 					<div class="page-header">
 						<div class="row">
 							<div class="col-sm-12">
-								<h3 class="page-title">Profile</h3>
-								<ul class="breadcrumb">
+<h3 class="page-title d-flex align-items-center">
+
+    <a href="employees.php" class="me-3 text-decoration-none">
+        <i class="fa-solid fa-arrow-left"  style="font-size:18px;	color:orange;"></i>
+    </a>
+
+    Profile
+
+</h3>								<ul class="breadcrumb">
 									<li class="breadcrumb-item"><a href="admin-dashboard.php">Dashboard</a></li>
 									<li class="breadcrumb-item active">Profile</li>
 								</ul>
@@ -197,8 +204,13 @@ $gid = isset($_GET['eid']) ? $_GET['eid'] : '';
 					<!-- /Page Header -->
 
 					<?php
-					$jetsss=mysqli_query($db,"SELECT * FROM employee WHERE eid='$gid'");
-					$rowsss=mysqli_fetch_array($jetsss);
+				$jetsss = mysqli_query($db,"SELECT * FROM employee WHERE eid='$gid'");
+$rowsss = mysqli_fetch_array($jetsss);
+
+if(!$rowsss){
+    echo "<div class='alert alert-danger'>Employee Not Found!</div>";
+    exit;
+}
 					?> 
 	
 					<div class="card mb-0">
@@ -306,37 +318,41 @@ $gid = isset($_GET['eid']) ? $_GET['eid'] : '';
                     <i class="fa-solid fa-download"></i>
                 </a>></h3>
 											<?php
-											$jets1=mysqli_query($db,"SELECT * FROM personal_info WHERE eid='$gid'");
-											$row1=mysqli_fetch_array($jets1);
+											$jets1 = mysqli_query($db,"SELECT * FROM personal_info WHERE eid='$gid'");
+$row1 = mysqli_fetch_array($jets1);
+
+if(!$row1){
+    $row1 = [];
+}
 											?>
 											<ul class="personal-info">
 											<li>
 													<div class="title">Username</div>
-													<div class="text"><?php echo $row1['username'];?></div>
+													<div class="text"><?php echo $row1['username'] ?? ''; ?></div>
 												</li>
 												<li>
 													<div class="title">Password</div>
-													<div class="text"><?php echo $row1['password'];?></div>
+													<div class="text"><?php echo $row1['password'] ?? ''; ?></div>
 												</li>
 												<li>
 													<div class="title">Nationality</div>
-													<div class="text"><?php echo $row1['nationality'];?></div>
+													<div class="text"><?php echo $row1['nationality'] ?? ''; ?></div>
 												</li>
 												<li>
 													<div class="title">Religion</div>
-													<div class="text"><?php echo $row1['religion'];?></div>
+													<div class="text"><?php echo $row1['religion'] ?? ''; ?></div>
 												</li>
 												<li>
 													<div class="title">Marital status</div>
-													<div class="text"><?php echo $row1['marital'];?></div>
+													<div class="text"><?php echo $row1['marital'] ?? ''; ?></div>
 												</li>
 												<li>
 													<div class="title">Employment of spouse</div>
-													<div class="text"><?php echo $row1['supose'];?></div>
+													<div class="text"><?php echo $row1['supose'] ?? ''; ?></div>
 												</li>
 												<li>
 													<div class="title">No. of children</div>
-													<div class="text"><?php echo $row1['child'];?></div>
+													<div class="text"><?php echo $row1['child'] ?? ''; ?></div>
 												</li>
 											</ul>
 										</div>
@@ -629,8 +645,15 @@ $gid = isset($_GET['eid']) ? $_GET['eid'] : '';
             <h3 class="card-title">Basic Salary Information</h3>
             <?php
             $jets2 = mysqli_query($db, "SELECT * FROM basic_salary_info WHERE eid='$gid'");
-            $row2 = mysqli_fetch_array($jets2);
-            ?>
+$row2 = mysqli_fetch_array($jets2);
+
+if(!$row2){
+    $row2 = [
+        'basis' => '',
+        'amt' => '',
+        'type' => ''
+    ];
+}            ?>
             <form method="POST">
                 <div class="row">
                     <div class="col-sm-4">
@@ -692,8 +715,17 @@ $gid = isset($_GET['eid']) ? $_GET['eid'] : '';
                             </a>
                         </h3>
 						<?php
-											$jets5=mysqli_query($db,"SELECT * FROM harassement WHERE eid='$gid'");
-											$row5=mysqli_fetch_array($jets5);
+											$jets5 = mysqli_query($db,"SELECT * FROM harassement WHERE eid='$gid'");
+$row5 = mysqli_fetch_array($jets5);
+
+if(!$row5){
+    $row5 = [
+        'dinc' => '',
+        'lincient' => '',
+        'hname' => '',
+        'dincient' => ''
+    ];
+}
 											?>
 											<ul class="personal-info"> 
 											    <li>

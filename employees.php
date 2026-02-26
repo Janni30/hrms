@@ -133,9 +133,23 @@
 										<a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#delete_employee<?php echo $row['id'];?>"><i class="fa-regular fa-trash-can m-r-5"></i> Delete</a>
 									</div>
 								</div>
-								<h4 class="user-name m-t-10 mb-0 text-ellipsis"><a href="profile1.php"><?php echo $row['name'];?></a></h4>
-								<a href="profile1.php"><div class="small text-muted"><?php echo $row['emp_dest'];?></div></a>
-								<a href="profile1.php"><div style="color:#ff9b44"><?php echo $row['eid'];?></div></a>
+							<h4 class="user-name m-t-10 mb-0 text-ellipsis">
+    <a href="profile1.php?eid=<?php echo $row['eid']; ?>">
+        <?php echo $row['name']; ?>
+    </a>
+</h4>
+
+<a href="profile1.php?eid=<?php echo $row['eid']; ?>">
+    <div class="small text-muted">
+        <?php echo $row['emp_dest']; ?>
+    </div>
+</a>
+
+<a href="profile1.php?eid=<?php echo $row['eid']; ?>">
+    <div style="color:#ff9b44">
+        <?php echo $row['eid']; ?>
+    </div>
+</a>
 							</div>
 						</div>
 						    

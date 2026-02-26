@@ -59,47 +59,93 @@ include "connect.php";
                     <!-- /Page Header -->
                     
                     <!-- Search Filter -->
-                    <div class="row">
-                        
-                        <div class="col-sm-12 col-md-6 col-lg-4 col-xl-4 col-12"> 
-                            <div class="card dash-widget">
-                                <div class="card-body">
-                                    <span class="dash-widget-icon"><i class="fa-solid fa-money-bill-wave"></i></span>
-                                    <div class="dash-widget-info">
-                                        <span style="font-size: 13px;">Available funds</span>
-                                        <?php
-                                        $af=mysqli_query($db,"SELECT total FROM funds ORDER BY id DESC LIMIT 1");
-                                
-                                $afs = $af->fetch_assoc();
-                                $ff = $afs["total"];
-                                        ?>
-                                        <h1>₹ <?php echo "$ff"; ?></h1>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-sm-12 col-md-6 col-lg-4 col-xl-4 col-12">
-                            <div class="card dash-widget">
-                                <div class="card-body">
-                                    <span class="dash-widget-icon"><i class="fa-solid fa-money-bill-wave"></i></span>
+               <?php
+$currentMonth = date('m');
+$currentYear  = date('Y');
 
-                                    <?php
-                                        $af1=mysqli_query($db,"SELECT cdate,cstatus FROM funds WHERE status='cstatus' ORDER BY id DESC LIMIT 1");
-                                
-                                $afs1 = $af1->fetch_assoc();
-                                $fcd = $afs1["cdate"];
-                                $fcs = $afs1["cstatus"];
-                                    ?>
+$balQuery = mysqli_query($db, "SELECT total FROM funds ORDER BY id DESC LIMIT 1");
+$balanceRow = mysqli_fetch_assoc($balQuery);
+$availableBalance = $balanceRow ? $balanceRow['total'] : 0;
 
-                                    <div class="dash-widget-info">
-                                        <span><span style="font-size: 13px;">Last payment</span> <b><?php echo "$fcd"; ?></b></span>
-                                        <h1>₹ <?php echo "$fcs"; ?></h1>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                           
-                    </div>
+$creditQuery = mysqli_query($db,
+"SELECT SUM(cstatus) as totalCredit 
+ FROM funds 
+ WHERE MONTH(cdate)='$currentMonth' 
+ AND YEAR(cdate)='$currentYear'");
+$creditRow = mysqli_fetch_assoc($creditQuery);
+$totalCredit = $creditRow['totalCredit'] ?? 0;
+
+$debitQuery = mysqli_query($db,
+"SELECT SUM(dstatus) as totalDebit 
+ FROM funds 
+ WHERE MONTH(cdate)='$currentMonth' 
+ AND YEAR(cdate)='$currentYear'");
+$debitRow = mysqli_fetch_assoc($debitQuery);
+$totalDebit = $debitRow['totalDebit'] ?? 0;
+
+$netAmount = $totalCredit - $totalDebit;
+?>
+
+<!-- SUMMARY ROW -->
+<div class="row mb-4">
+
+    <div class="col-md-3">
+        <div class="card dash-widget">
+            <div class="card-body">
+                <span class="dash-widget-icon">
+                    <i class="fa-solid fa-wallet"></i>
+                </span>
+                <div class="dash-widget-info">
+                    <span>Available Balance</span>
+                    <h3>₹ <?php echo number_format($availableBalance); ?></h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card dash-widget">
+            <div class="card-body">
+                <span class="dash-widget-icon bg-success">
+                    <i class="fa-solid fa-arrow-down"></i>
+                </span>
+                <div class="dash-widget-info">
+                    <span>This Month Credit</span>
+                    <h3 class="text-success">₹ <?php echo number_format($totalCredit); ?></h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card dash-widget">
+            <div class="card-body">
+                <span class="dash-widget-icon bg-danger">
+                    <i class="fa-solid fa-arrow-up"></i>
+                </span>
+                <div class="dash-widget-info">
+                    <span>This Month Expense</span>
+                    <h3 class="text-danger">₹ <?php echo number_format($totalDebit); ?></h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card dash-widget">
+            <div class="card-body">
+                <span class="dash-widget-icon bg-warning">
+                    <i class="fa-solid fa-chart-line"></i>
+                </span>
+                <div class="dash-widget-info">
+                    <span>Net This Month</span>
+                    <h3>₹ <?php echo number_format($netAmount); ?></h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
                     <!-- /Search Filter -->
 
                         <h3>History</h3>
@@ -196,235 +242,182 @@ $jet = mysqli_query($db, $query);
 ?>
 
 <!-- Table to display the filtered results -->
-<div class="table-responsive">
-    <table class="table table-striped custom-table mb-0" id="filter">
-        <thead>
-            <tr>
-                <th>#</th>
-                <th>Date</th>
-                <th>Item</th>
-                <th>Credit Status</th>
-                <th>Debit Status</th>
-                <th>Available Balance</th>
-            </tr>
-        </thead>
-        <tbody>
-            <?php
-            $i = 1;
-            while ($row = mysqli_fetch_array($jet)) {
-            ?>
-                <tr>
-                    <td><?php echo $i++; ?></td>
-                    <td><strong><?php echo $row['cdate']; ?></strong></td>
-                    <td><?php echo $row['item']; ?></td>
-                    <td class="text-success"><?php echo $row['cstatus']; ?></td>
-                    <td class="text-danger"><?php echo $row['dstatus']; ?></td>
-                    <td><?php echo $row['total']; ?></td>
-                </tr>
-            <?php
-            }
-            ?>
+<div class="card shadow-sm border-0">
+   
 
-                                        <tr>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <?php
-                    // Get the current month and year
-                    $currentMonth = date('m');
-                    $currentYear = date('Y');
+    <div class="card">
+    <div class="card-header">
+        <h4 class="card-title mb-0">Transaction History</h4>
+    </div>
 
-                    // Query to sum cstatus for the current month
-                     $ct = mysqli_query($db, "SELECT SUM(cstatus) as ctol FROM funds WHERE MONTH(cdate) = '$currentMonth' ");
-                     $ct1 = mysqli_fetch_array($ct);
-                     $fct = $ct1['ctol'];
-                     ?>
-                     <td class="text-success" style="font-size: 23px; font-weight: bold;"><?php echo "$fct"; ?></td>
-                     <?php
-                     // Query to sum dstatus for the current month
-                     $dt = mysqli_query($db, "SELECT SUM(dstatus) as dtol FROM funds WHERE MONTH(cdate) = '$currentMonth' ");
-                     $dt1 = mysqli_fetch_array($dt);
-                     $fdt = $dt1['dtol'];
-                     ?>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Date</th>
+                        <th>Item</th>
+                        <th>Type</th>
+                        <th>Amount</th>
+                        <th>Balance</th>
+                    </tr>
+                </thead>
+                <tbody>
 
-                                      <td class="text-danger" style="font-size: 23px; font-weight: bold;" type="hidden"><?php echo "$fdt"; ?></td>
-                                      <td style="font-size: 23px; font-weight: bold;" type="hidden"></td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-         </div>
+                <?php
+                $i=1;
+                $data = mysqli_query($db,"SELECT * FROM funds ORDER BY id DESC");
+                while($row=mysqli_fetch_assoc($data)){
 
-         
-                <!-- /Page Content -->
-
-
-                <!-- Add Expense Modal -->
-                <div id="add_expense" class="modal custom-modal fade" role="dialog">
-                    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title">Add Expense</h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
-                                    <span aria-hidden="true">&times;</span>
-                                </button>
-                            </div>
-                            <div class="modal-body">
-                                <?php
-
-                                    if(isset($_POST['submit1']))
-                                    {
-                                    $cdate = $_POST['pdate'];
-                                    $item=$_POST['item'];
-                                    $status = 'dstatus';
-                    $dstatus = $_POST['amt'];
-
-                    $res1 = mysqli_query($db, "SELECT total FROM funds ORDER BY id DESC LIMIT 1");
-
-                    if ($res1->num_rows > 0) {
-                    // Fetch the last ID
-                      $roww = $res1->fetch_assoc();
-                      $lastId = $roww["total"];
-
-                      // Increment the last ID by one
-                      $newId = $lastId - $dstatus;
+                    if($row['cstatus'] > 0){
+                        $type = "<span class='badge bg-success'>Credit</span>";
+                        $amount = $row['cstatus'];
+                    }else{
+                        $type = "<span class='badge bg-danger'>Debit</span>";
+                        $amount = $row['dstatus'];
                     }
+                ?>
 
-                    $total = $newId;
+                    <tr>
+                        <td><?php echo $i++; ?></td>
+                        <td><?php echo date('d-m-Y',strtotime($row['cdate'])); ?></td>
+                        <td><?php echo $row['item'] ?? '-'; ?></td>
+                        <td><?php echo $type; ?></td>
+                        <td>₹ <?php echo number_format($amount); ?></td>
+                        <td><strong>₹ <?php echo number_format($row['total']); ?></strong></td>
+                    </tr>
 
-                    $get=mysqli_query($db,"INSERT INTO funds (cdate, item, status, dstatus, total) VALUES('$cdate', '$item', '$status', '$dstatus', '$total')");
-                    echo "<script> window.location='provided-fund.php';</script>";
-                    }
+                <?php } ?>
 
-                    ?>
-                    
-                                <form method="POST">
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            <div class="input-block mb-3">
-                                                <label class="col-form-label">Item Name</label>
-                                                <input class="form-control" type="text" name="item">
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <div class="input-block mb-3">
-                                                <label class="col-form-label">Purchase Date</label>
-                                                <div><input class="form-control" type="date" name="pdate"></div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            <div class="input-block mb-3">
-                                                <label class="col-form-label">Amount</label>
-                                                <input placeholder="₹1000" class="form-control" type="text" name="amt">
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <div class="submit-section mb-3">
-                                                <button class="btn btn-primary submit-btn" type="submit" name="submit1">Submit</button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <!-- /Add Expense Modal -->
-                
-                <!-- Add Fund Modal -->
-                <div id="add_fund" class="modal custom-modal fade" role="dialog">
-                    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title">Add Fund</h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
-                                    <span aria-hidden="true">&times;</span>
-                                </button>
-                            </div>
-                            <div class="modal-body">
-                                <?php
+                </tbody>
 
-                                if(isset($_POST['submit']))
-                                 {                  
-                                        $cdate=$_POST['cdate'];
-                                        $status='cstatus';
-                                    $cstatus=$_POST['cstatus'];
+                <tfoot>
+                    <tr>
+                        <td colspan="4" class="text-end fw-bold">Monthly Expense :</td>
+                        <td class="text-danger fw-bold">
+                            ₹ <?php echo number_format($totalDebit); ?>
+                        </td>
+                        <td></td>
+                    </tr>
+                </tfoot>
 
-                                    $res = mysqli_query($db, "SELECT total FROM funds ORDER BY id DESC LIMIT 1");
+            </table>
+        </div>
+    </div>
+</div>
 
-                    if ($res->num_rows > 0) {
-                    // Fetch the last ID
-                      $roww = $res->fetch_assoc();
-                      $lastId = $roww["total"];
-
-                      // Increment the last ID by one
-                      $newId = $lastId + $cstatus;
-                    }
-                    else
-                    {
-                        $newId = $_POST['cstatus'];
-                    }
-
-                    $total = $newId;
-
-                                    $get=mysqli_query($db,"INSERT INTO funds (cdate, status, cstatus, total) VALUES('$cdate', '$status', '$cstatus', '$total')");
-                                    echo "<script> window.location='provided-fund.php';</script>";
-                                 }
-
-                                ?>
-                                <form method="POST">
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            <div class="input-block">
-                                                <label class="col-form-label">Enter Amount</label>
-                                                <input class="form-control" type="date" id="currentDateInput" name="cdate" readonly style="display: none;">
-                                                <input class="form-control" type="text" name="cstatus">
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <div class="submit-section mb-3">
-                                                <button class="btn btn-primary submit-btn" type="submit" name="submit">Submit</button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <!-- /Add Fund Modal --> 
-
-
-
-                <script>
-                    document.addEventListener('DOMContentLoaded', (event) => {
-    // Get the current date
-    const now = new Date();
-    const year = now.getFullYear();
-    let month = now.getMonth() + 1; // getMonth() returns month from 0 to 11
-    let day = now.getDate();
-
-    // Format the month and day with leading zeros if necessary
-    month = month < 10 ? '0' + month : month;
-    day = day < 10 ? '0' + day : day;
-
-    // Format the date in yyyy-mm-dd format
-    const currentDate = ${year}-${month}-${day};
-
-    // Set the input field's value to the current date
-    document.getElementById('currentDateInput').value = currentDate;
-});
-                </script> 
-
-
-                
-            </div>
+</div>
             <!-- /Page Wrapper -->
-            
+            <!-- Add Expense Modal -->
+<div id="add_expense" class="modal custom-modal fade" role="dialog">
+    <div class="modal-dialog modal-dialog-centered modal-md" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add Expense</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+
+                <?php
+                if(isset($_POST['save_expense'])){
+
+                    $item   = $_POST['item'];
+                    $date   = $_POST['date'];
+                    $amount = $_POST['amount'];
+
+                    $last = mysqli_query($db,"SELECT total FROM funds ORDER BY id DESC LIMIT 1");
+                    $lastRow = mysqli_fetch_assoc($last);
+                    $lastTotal = $lastRow ? $lastRow['total'] : 0;
+
+                    $newTotal = $lastTotal - $amount;
+
+                    mysqli_query($db,
+                    "INSERT INTO funds (cdate,item,cstatus,dstatus,total)
+                     VALUES('$date','$item','0','$amount','$newTotal')");
+
+                    echo "<script>window.location='provided-fund.php';</script>";
+                }
+                ?>
+
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Item Name</label>
+                        <input type="text" name="item" class="form-control" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Date</label>
+                        <input type="date" name="date" class="form-control" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Amount</label>
+                        <input type="number" name="amount" class="form-control" required>
+                    </div>
+
+                    <div class="text-end">
+                        <button type="submit" name="save_expense" class="btn btn-danger">
+                            Save Expense
+                        </button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Add Fund Modal -->
+<div id="add_fund" class="modal custom-modal fade" role="dialog">
+    <div class="modal-dialog modal-dialog-centered modal-md" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add Fund</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+
+                <?php
+                if(isset($_POST['save_fund'])){
+
+                    $amount = $_POST['amount'];
+                    $today  = date('Y-m-d');
+
+                    $last = mysqli_query($db,"SELECT total FROM funds ORDER BY id DESC LIMIT 1");
+                    $lastRow = mysqli_fetch_assoc($last);
+                    $lastTotal = $lastRow ? $lastRow['total'] : 0;
+
+                    $newTotal = $lastTotal + $amount;
+
+                    mysqli_query($db,
+                    "INSERT INTO funds (cdate,cstatus,dstatus,total)
+                     VALUES('$today','$amount','0','$newTotal')");
+
+                    echo "<script>window.location='provided-fund.php';</script>";
+                }
+                ?>
+
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Amount</label>
+                        <input type="number" name="amount" class="form-control" required>
+                    </div>
+
+                    <div class="text-end">
+                        <button type="submit" name="save_fund" class="btn btn-success">
+                            Save Fund
+                        </button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
         </div>
         <!-- /Main Wrapper -->
 

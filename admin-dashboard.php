@@ -71,7 +71,51 @@ if($admin == 'admin')
 						</div>
 					</div>
 					<!-- /Page Header -->
-				
+				<?php
+// Monthly Credit
+$monthlyCredit = 0;
+$overallCredit = 0;
+$monthlyDebit  = 0;
+$overallDebit  = 0;
+
+// Monthly Credit
+$q1 = mysqli_query($db,
+"SELECT SUM(cstatus) as total 
+ FROM funds 
+ WHERE MONTH(cdate)=MONTH(CURDATE()) 
+ AND YEAR(cdate)=YEAR(CURDATE())");
+
+if($row = mysqli_fetch_assoc($q1)){
+    $monthlyCredit = $row['total'] ?? 0;
+}
+
+// Overall Credit
+$q2 = mysqli_query($db,
+"SELECT SUM(cstatus) as total FROM funds");
+
+if($row = mysqli_fetch_assoc($q2)){
+    $overallCredit = $row['total'] ?? 0;
+}
+
+// Monthly Debit
+$q3 = mysqli_query($db,
+"SELECT SUM(dstatus) as total 
+ FROM funds 
+ WHERE MONTH(cdate)=MONTH(CURDATE()) 
+ AND YEAR(cdate)=YEAR(CURDATE())");
+
+if($row = mysqli_fetch_assoc($q3)){
+    $monthlyDebit = $row['total'] ?? 0;
+}
+
+// Overall Debit
+$q4 = mysqli_query($db,
+"SELECT SUM(dstatus) as total FROM funds");
+
+if($row = mysqli_fetch_assoc($q4)){
+    $overallDebit = $row['total'] ?? 0;
+}
+?>
 					<div class="row">
 						<div class="col-md-6 col-sm-6 col-lg-6 col-xl-3">
 							<div class="card dash-widget">
@@ -238,51 +282,57 @@ if($admin == 'admin')
 						</div>
 					</div>
 					
-					<div class="row">
-						<div class="col-md-12">
-							<div class="row">
-								<div class="col-md-6 text-center">
-									<div class="card">
-										<div class="card-body">
-											
-											<?php
-											$cmd1=mysqli_query($db,"SELECT SUM(cstatus) as cmtol1 FROM funds WHERE MONTH(cdate)=MONTH(CURDATE()) AND YEAR(cdate)=YEAR(CURDATE())");
-											$cmd11=mysqli_fetch_array($cmd1);
-											$fcmd1=$cmd11['cmtol1'];
+					<div class="row mt-4">
 
-                                            $ct=mysqli_query($db,"SELECT SUM(cstatus) as ctol FROM funds");
-                                    		$ct1=mysqli_fetch_array($ct);
-                                    		$fct=$ct1['ctol'];
-                                            ?>
-                                             <br>
-											<h3 class="card-title" style="font-family: Georgia, 'Times New Roman', Times, serif;">Total Expenses Received</h3>
-											<h1 style="color:orange; font-size: 30px; margin-top: -20px; font-weight: bold;font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;" ><?php echo "$fcmd1";?>/<?php echo "$fct"; ?></h1>
+    <!-- Funds Received -->
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm" style="border-left:5px solid #28a745;">
+            <div class="card-body">
 
-										</div>
-									</div>
-								</div>
-								<div class="col-md-6 text-center">
-									<div class="card">
-										<div class="card-body">
-										<?php
+                <h3 class="fw-bold mb-3" style="color:orange; font-size: 25px; margin-top: -10px; font-weight: bold;">
+                    <i class="fa-solid fa-arrow-down me-2 text-success"></i>
+                    Funds Received
+                </h3>
 
-										$cmd=mysqli_query($db,"SELECT SUM(dstatus) as cmtol FROM funds WHERE MONTH(cdate)=MONTH(CURDATE()) AND YEAR(cdate)=YEAR(CURDATE())");
-                                        $cmd1=mysqli_fetch_array($cmd);
-                                        $fcmd=$cmd1['cmtol'];
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-muted"style="font-size: 18px;font-weight: bold;">This Month</span>
+                    <h6 class="mb-0 fw-bold"style="font-size: 18px;font-weight: bold;">₹ <?php echo number_format($monthlyCredit); ?></h6>
+                </div>
 
-                                        $dt=mysqli_query($db,"SELECT SUM(dstatus) as dtol FROM funds");
-                                        $dt1=mysqli_fetch_array($dt);
-                                        $fdt=$dt1['dtol'];
-                                        ?>
-										<br>
-											<h3 class="card-title" style="font-family: Georgia, 'Times New Roman', Times, serif;" >Total Expenses Spend</h3>
-											<h1 style="color:orange; font-size: 28px; margin-top: -20px; font-weight: bold; font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;"><?php echo "$fcmd";?>/<?php echo "$fdt"; ?></h1>
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div> 
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="text-muted" style="font-size: 18px;font-weight: bold;">Overall Total</span>
+                    <h6 class="mb-0 fw-bold" style="font-size: 18px;font-weight: bold;">₹ <?php echo number_format($overallCredit); ?></h6>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Funds Spent -->
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm" style="border-left:5px solid #dc3545;">
+            <div class="card-body">
+
+                <h3 class="fw-bold mb-3" style="color:orange; font-size: 25px; margin-top: -10px; font-weight: bold;">
+                    <i class="fa-solid fa-arrow-up me-2 text-danger"></i>
+                    Funds Spent
+                </h3>
+
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-muted" style="font-size: 18px;font-weight: bold;">This Month</span>
+                    <h6 class="mb-0 fw-bold " style="font-size: 18px;font-weight: bold;">₹ <?php echo number_format($monthlyDebit); ?></h6>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="text-muted" style="font-size: 18px	;font-weight: bold;">Overall Total</span>
+                    <h6 class="mb-0 fw-bold" style="font-size: 18px;font-weight: bold;">₹ <?php echo number_format($overallDebit); ?></h6>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
 
 					<!-- Bootstrap Modal -->
 <div class="modal fade" id="presentEmployeesModal" tabindex="-1" aria-labelledby="presentEmployeesModalLabel" aria-hidden="true">
